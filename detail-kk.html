@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detail Kartu Keluarga — SiWarga RW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .kk-meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--hairline); }
+    .kk-meta-label { font-size: 12px; color: var(--text-muted); }
+    .kk-meta-val { font-size: 16px; font-weight: 500; margin-top: 4px; }
+    .member-row { padding: 20px 24px; border-top: 1px solid var(--hairline); transition: background-color var(--t-fast) var(--ease); }
+    .member-row:first-child { border-top: none; }
+    .member-row.deceased { background: var(--bg); }
+    .member-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .member-name { font-size: 16px; font-weight: 500; color: var(--text-primary); }
+    .member-name:hover { color: var(--accent); }
+    .member-details { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 20px; margin-top: 12px; font-size: 13px; }
+    .member-health-chip { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 4px 10px; border-radius: 6px; background: var(--raised); font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
+    .status-box { padding: 16px; border-radius: var(--r-md); background: var(--bg); border: 1px solid var(--hairline); margin-top: 12px; }
+    @media (max-width: 900px) {
+      .kk-meta-grid, .member-details { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .member-details { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="shell-sidebar"></div>
+
+    <div class="main">
+      <div id="shell-topbar"></div>
+
+      <main class="container">
+        <a href="index.html" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>Kembali ke Ringkasan</span>
+        </a>
+
+        <div id="kkNotFound" class="panel panel-pad" style="display:none; text-align:center;">
+          <h1 style="font-size:18px; font-weight:500;">Kartu Keluarga tidak ditemukan</h1>
+          <p class="page-sub" style="margin-bottom:16px;">Nomor KK belum terdaftar atau sudah dihapus</p>
+          <a href="index.html" class="btn btn-primary">Kembali ke Ringkasan</a>
+        </div>
+
+        <div id="kkContent" style="display:none;">
+          <section class="panel panel-pad" style="margin-bottom: 24px;">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+              <div>
+                <div class="mono" id="kkHeaderNo" style="font-size:13px; color:var(--accent); margin-bottom:4px;"></div>
+                <h1 id="kkHeaderTitle" style="font-size:24px; line-height:1.2; font-weight:500;"></h1>
+                <p id="kkHeaderAddr" style="font-size:14px; color:var(--text-secondary); margin-top:4px;"></p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" id="openEditKkBtn">Edit KK</button>
+                <button class="btn btn-primary btn-sm" id="openAddMemberBtn">Tambah Anggota</button>
+              </div>
+            </div>
+
+            <div class="kk-meta-grid">
+              <div><div class="kk-meta-label">Total tercatat</div><div class="kk-meta-val mono" id="metaTotal">0</div></div>
+              <div><div class="kk-meta-label">Penduduk aktif</div><div class="kk-meta-val mono" id="metaAktif">0</div></div>
+              <div><div class="kk-meta-label">Arsip meninggal</div><div class="kk-meta-val mono" id="metaMeninggal">0</div></div>
+              <div><div class="kk-meta-label">Tanggal terdata</div><div class="kk-meta-val mono" id="metaCreated" style="font-size:14px; margin-top:6px;">-</div></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head" style="border-bottom:1px solid var(--hairline);">
+              <div>
+                <h2 class="panel-title">Daftar Anggota Keluarga</h2>
+                <div class="panel-sub">Klik nama warga untuk membuka profil lengkap dan pencatatan kesehatan</div>
+              </div>
+            </div>
+            <div id="memberList"></div>
+          </section>
+
+          <div style="margin-top:20px; text-align:right;">
+            <button id="deleteKkBtn" style="background:none; border:none; font-size:12px; color:var(--text-muted); cursor:pointer;">
+              Hapus Kartu Keluarga ini
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Anggota -->
+  <div class="modal-backdrop" id="memberModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 class="panel-title" id="memberModalTitle">Tambah Anggota Keluarga</h3>
+          <div class="panel-sub">Sesuai standar Kartu Keluarga Indonesia</div>
+        </div>
+        <button class="icon-btn" id="closeMemberModal" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form class="modal-body" id="memberForm">
+        <div id="memberFormError" class="alert-error" style="display:none;"></div>
+        <div class="grid-2">
+          <div class="field"><label>NIK (16 digit)</label><input class="input mono" id="mNik" maxlength="16" required /></div>
+          <div class="field"><label>Nama Lengkap</label><input class="input" id="mNama" required /></div>
+          <div class="field"><label>Jenis Kelamin</label>
+            <select class="select" id="mJk"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select>
+          </div>
+          <div class="field"><label>Hubungan Dalam Keluarga</label>
+            <select class="select" id="mHub">
+              <option value="Kepala Keluarga">Kepala Keluarga</option>
+              <option value="Istri">Istri</option>
+              <option value="Suami">Suami</option>
+              <option value="Anak">Anak</option>
+              <option value="Orang Tua">Orang Tua</option>
+              <option value="Famili Lain">Famili Lain</option>
+            </select>
+          </div>
+          <div class="field"><label>Tempat Lahir</label><input class="input" id="mTempat" value="Bandung" /></div>
+          <div class="field"><label>Tanggal Lahir</label><input class="input" id="mTglLahir" type="date" required /></div>
+          <div class="field"><label>Agama</label>
+            <select class="select" id="mAgama">
+              <option>Islam</option><option>Kristen</option><option>Katolik</option><option>Hindu</option><option>Buddha</option><option>Konghucu</option>
+            </select>
+          </div>
+          <div class="field"><label>Pendidikan Terakhir</label><input class="input" id="mPendidikan" value="SMA" /></div>
+          <div class="field"><label>Jenis Pekerjaan</label><input class="input" id="mPekerjaan" value="Karyawan Swasta" /></div>
+          <div class="field"><label>Status Perkawinan</label>
+            <select class="select" id="mKawin"><option>Belum Kawin</option><option>Kawin</option><option>Cerai Hidup</option><option>Cerai Mati</option></select>
+          </div>
+          <div class="field"><label>Nama Ayah</label><input class="input" id="mAyah" /></div>
+          <div class="field"><label>Nama Ibu</label><input class="input" id="mIbu" /></div>
+        </div>
+
+        <div class="status-box grid-2">
+          <div class="field" style="margin-bottom:0;">
+            <label>Status Kependudukan</label>
+            <select class="select" id="mStatusHidup">
+              <option value="Aktif">Aktif</option>
+              <option value="Meninggal">Meninggal (Arsip)</option>
+            </select>
+          </div>
+          <div class="field" id="mTglMeninggalWrap" style="margin-bottom:0; display:none;">
+            <label>Tanggal Meninggal</label>
+            <input class="input" id="mTglMeninggal" type="date" />
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:20px;">
+          <button type="button" class="btn btn-secondary" id="cancelMemberBtn">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Edit KK -->
+  <div class="modal-backdrop" id="editKkModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 class="panel-title">Edit Informasi Kartu Keluarga</h3>
+        <button class="icon-btn" id="closeEditKkModal" aria-label="Tutup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form class="modal-body" id="editKkForm">
+        <div class="field"><label>Kepala Keluarga</label><input class="input" id="eKepala" required /></div>
+        <div class="field"><label>Wilayah (RW · RT)</label><select class="select" id="eRt"></select></div>
+        <div class="field"><label>Alamat Lengkap</label><input class="input" id="eAlamat" required /></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:20px;">
+          <button type="button" class="btn btn-secondary" id="cancelEditKkBtn">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/detail-kk.js"></script>
+</body>
+</html>
