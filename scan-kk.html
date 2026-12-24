@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan KK (OCR) &amp; Tambah KK — SiWarga RW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .upload-zone { padding: 48px 24px; text-align: center; }
+    .upload-icon { width: 48px; height: 48px; border-radius: var(--r-md); background: var(--raised); border: 1px solid var(--hairline); display: grid; place-items: center; margin: 0 auto 16px; color: var(--text-secondary); }
+    .kk-paper { background: #f3f7fa; border: 1px solid var(--hairline-strong); border-radius: var(--r-md); padding: 20px; color: #1e293b; }
+    .kk-paper-header { text-align: center; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid rgba(30, 41, 59, 0.18); }
+    .kk-paper-meta { display: grid; grid-template-columns: 108px 1fr; gap: 4px 8px; font-size: 12px; margin-bottom: 12px; }
+    .kk-paper-table { width: 100%; border-collapse: collapse; font-size: 11px; border: 1px solid rgba(30, 41, 59, 0.2); }
+    .kk-paper-table th, .kk-paper-table td { padding: 6px 8px; border: 1px solid rgba(30, 41, 59, 0.16); font-size: 11px; }
+    .kk-paper-table th { background: rgba(30, 41, 59, 0.05); color: #334155; }
+    .draft-member-card { padding: 16px; border-radius: var(--r-md); background: var(--bg); border: 1px solid var(--hairline); margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="shell-sidebar"></div>
+
+    <div class="main">
+      <div id="shell-topbar"></div>
+
+      <main class="container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Tambah Kartu Keluarga</h1>
+            <p class="page-sub">Gunakan Scan KK otomatis (OCR) dengan verifikasi berdampingan atau input manual</p>
+          </div>
+          <div class="segmented" id="modeTabs">
+            <button class="seg-btn active" data-mode="ocr">Scan KK (OCR)</button>
+            <button class="seg-btn" data-mode="manual">Input Manual</button>
+          </div>
+        </div>
+
+        <!-- Wilayah Tujuan -->
+        <section class="panel panel-pad" style="margin-bottom: 24px;">
+          <div class="grid-2" style="max-width: 520px;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="rwSelect">RW Tujuan</label>
+              <select class="select" id="rwSelect"></select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="rtSelect">RT Tujuan</label>
+              <select class="select" id="rtSelect"></select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 1: Upload / Camera -->
+        <section class="panel upload-zone" id="ocrUploadBox">
+          <div style="max-width: 460px; margin: 0 auto;">
+            <div class="upload-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <h2 style="font-size:16px; font-weight:500;">Unggah atau foto dokumen Kartu Keluarga</h2>
+            <p class="page-sub" style="margin-bottom: 24px;">
+              Mendukung format JPG, PNG, atau PDF. Setelah dipindai, Anda wajib memeriksa hasil bacaan di halaman verifikasi berdampingan sebelum menyimpan.
+            </p>
+            <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+              <label class="btn btn-primary" style="cursor:pointer;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span>Pilih Foto / Kamera</span>
+                <input type="file" id="kkFileInput" accept="image/*,application/pdf" capture="environment" style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-secondary" id="useSampleOcrBtn">Coba Contoh Foto KK</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Scanning -->
+        <section class="panel upload-zone" id="ocrScanningBox" style="display:none;">
+          <div class="mono" style="font-size:13px; color:var(--accent); margin-bottom:8px;">Memproses OCR...</div>
+          <h2 style="font-size:16px; font-weight:500;">Membaca Nomor KK, Alamat, dan Daftar Anggota Keluarga</h2>
+          <p class="page-sub" id="scanningFileName"></p>
+        </section>
+
+        <!-- Step 3: Side-by-Side Verification / Manual Form -->
+        <form id="verifyForm" style="display:none;">
+          <div id="verifyError" class="alert-error" style="display:none;"></div>
+          <div id="verifyGrid" class="grid-5-7">
+            <!-- Left: Original Document Preview (OCR only) -->
+            <section class="panel panel-pad" id="ocrPreviewCol" style="position:sticky; top:80px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                <div>
+                  <h2 style="font-size:14px; font-weight:500;">Dokumen KK Asli</h2>
+                  <div class="mono" id="ocrFileMeta" style="font-size:12px; color:var(--text-muted);"></div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="rescanBtn">Pindai ulang</button>
+              </div>
+              <div id="ocrPreviewBody"></div>
+            </section>
+
+            <!-- Right: Editable Form -->
+            <section class="panel panel-pad" id="ocrFormCol">
+              <div style="margin-bottom:20px;">
+                <h2 class="panel-title" id="formHeading">Hasil Ekstraksi OCR (Periksa &amp; Koreksi)</h2>
+                <div class="panel-sub">Pastikan Nomor KK dan setiap NIK berjumlah tepat 16 digit sebelum disimpan</div>
+              </div>
+
+              <div class="grid-2" style="margin-bottom: 20px;">
+                <div class="field">
+                  <label>Nomor KK (16 digit)</label>
+                  <input class="input mono" id="fNoKk" maxlength="16" placeholder="327301xxxxxxxxxx" required />
+                  <div class="mono" id="fNoKkCount" style="font-size:11px; color:var(--text-muted); margin-top:4px;">0/16 digit</div>
+                </div>
+                <div class="field">
+                  <label>Nama Kepala Keluarga</label>
+                  <input class="input" id="fKepala" placeholder="Nama lengkap kepala keluarga" required />
+                </div>
+                <div class="field" style="grid-column: 1 / -1; margin-bottom:0;">
+                  <label>Alamat Lengkap</label>
+                  <input class="input" id="fAlamat" placeholder="Jl. Melati No. 18, Kel. Sukamaju" required />
+                </div>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                <h3 style="font-size:14px; font-weight:500;" id="draftMembersTitle">Anggota Keluarga</h3>
+                <button type="button" class="btn btn-secondary btn-sm" id="addRowBtn">Tambah Baris</button>
+              </div>
+
+              <div id="draftMembersWrap"></div>
+
+              <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:16px; border-top:1px solid var(--hairline); margin-top:16px;">
+                <a href="index.html" class="btn btn-secondary">Batal</a>
+                <button type="submit" class="btn btn-primary">Verifikasi &amp; Simpan</button>
+              </div>
+            </section>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/scan-kk.js"></script>
+</body>
+</html>
