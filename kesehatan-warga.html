@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil &amp; Kesehatan Warga — SiWarga RW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--hairline); }
+    .imt-box { padding: 10px 14px; border-radius: var(--r-sm); background: var(--bg); border: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; font-size: 13px; margin-bottom: 12px; }
+    .history-item { padding: 20px 24px; border-top: 1px solid var(--hairline); }
+    .history-item:first-child { border-top: none; }
+    .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+    .metric-cell { padding: 10px; border-radius: var(--r-sm); background: var(--bg); border: 1px solid var(--hairline); }
+    .metric-cell .lbl { font-size: 11px; color: var(--text-muted); }
+    .metric-cell .val { font-family: var(--font-mono); font-size: 13px; font-weight: 500; margin-top: 2px; }
+    @media (max-width: 900px) {
+      .info-grid, .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="shell-sidebar"></div>
+
+    <div class="main">
+      <div id="shell-topbar"></div>
+
+      <main class="container">
+        <a href="index.html" id="backKkLink" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span id="backKkText">Kembali</span>
+        </a>
+
+        <div id="notFoundBox" class="panel panel-pad" style="display:none; text-align:center;">
+          <h1 style="font-size:18px; font-weight:500;">Data warga tidak ditemukan</h1>
+          <a href="index.html" class="btn btn-primary" style="margin-top:16px;">Kembali ke Ringkasan</a>
+        </div>
+
+        <div id="profileContent" style="display:none;">
+          <!-- Profile Header -->
+          <section class="panel panel-pad" style="margin-bottom: 24px;">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+              <div>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                  <h1 id="wNama" style="font-size:24px; line-height:1.2; font-weight:500;"></h1>
+                  <span id="wBadge"></span>
+                </div>
+                <div class="mono" id="wSub" style="font-size:13px; color:var(--text-secondary); margin-top:4px;"></div>
+              </div>
+              <a href="index.html" id="kkLinkBtn" class="btn btn-secondary btn-sm"></a>
+            </div>
+
+            <div class="info-grid">
+              <div><div style="font-size:12px; color:var(--text-muted);">Tempat, Tanggal Lahir</div><div id="wTtl" style="margin-top:4px;"></div></div>
+              <div><div style="font-size:12px; color:var(--text-muted);">Usia</div><div class="mono" id="wUsia" style="margin-top:4px;"></div></div>
+              <div><div style="font-size:12px; color:var(--text-muted);">Hubungan &amp; Pekerjaan</div><div id="wHub" style="margin-top:4px;"></div></div>
+              <div><div style="font-size:12px; color:var(--text-muted);">Total Pemeriksaan</div><div class="mono" id="wTotalCek" style="margin-top:4px;"></div></div>
+            </div>
+          </section>
+
+          <div class="grid-5-7">
+            <!-- Form Input Cek Kesehatan -->
+            <section class="panel panel-pad">
+              <h2 class="panel-title">Tambah Catatan Cek Kesehatan</h2>
+              <p class="panel-sub" style="margin-bottom:20px;">Data Posyandu / Posbindu mandiri • IMT dihitung otomatis</p>
+
+              <div id="deceasedNotice" style="display:none; padding:16px; border-radius:var(--r-md); background:var(--bg); border:1px solid var(--hairline); font-size:13px; color:var(--text-secondary);">
+                Warga berstatus arsip <strong>Meninggal</strong>. Input pemeriksaan baru dinonaktifkan, namun riwayat kesehatan sebelumnya tetap tersimpan di samping.
+              </div>
+
+              <form id="healthForm">
+                <div class="field"><label>Tanggal Pemeriksaan</label><input class="input" id="hTanggal" type="date" value="2026-12-24" required /></div>
+
+                <div class="grid-2">
+                  <div class="field"><label>Berat Badan (kg)</label><input class="input mono" id="hBb" type="number" step="0.1" placeholder="58.5" required /></div>
+                  <div class="field"><label>Tinggi Badan (cm)</label><input class="input mono" id="hTb" type="number" step="0.1" placeholder="162" required /></div>
+                </div>
+
+                <div class="imt-box">
+                  <span style="color:var(--text-secondary);">Indeks Massa Tubuh (IMT)</span>
+                  <span class="mono" id="hImtPreview" style="font-weight:500;">Otomatis dari BB &amp; TB</span>
+                </div>
+
+                <div id="adultFields">
+                  <div class="grid-2">
+                    <div class="field"><label>Tekanan Darah (mmHg)</label><input class="input mono" id="hTd" placeholder="120/80" /></div>
+                    <div class="field"><label>Gula Darah (mg/dL)</label><input class="input mono" id="hGula" type="number" placeholder="110" /></div>
+                  </div>
+                  <div class="grid-2">
+                    <div class="field"><label>Kolesterol (mg/dL)</label><input class="input mono" id="hKol" type="number" placeholder="Opsional" /></div>
+                    <div class="field"><label>Asam Urat (mg/dL)</label><input class="input mono" id="hAu" type="number" step="0.1" placeholder="Opsional" /></div>
+                  </div>
+                </div>
+
+                <div id="balitaFields" style="display:none;">
+                  <div class="grid-2">
+                    <div class="field"><label>Lingkar Kepala (cm)</label><input class="input mono" id="hLk" type="number" step="0.1" placeholder="47.5" /></div>
+                    <div class="field"><label>Lingkar Lengan (cm)</label><input class="input mono" id="hLl" type="number" step="0.1" placeholder="15.2" /></div>
+                  </div>
+                  <div class="field"><label>Status Imunisasi</label><input class="input" id="hImun" placeholder="Lengkap / DPT / Campak" /></div>
+                </div>
+
+                <div class="field"><label>Riwayat Penyakit / Alergi</label><input class="input" id="hRiwayat" placeholder="Misal: Hipertensi ringan" /></div>
+                <div class="field"><label>Catatan / Keluhan Tambahan</label><textarea class="textarea" id="hCatatan" rows="2" placeholder="Catatan hasil Posyandu atau Posbindu"></textarea></div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Cek Kesehatan</button>
+              </form>
+            </section>
+
+            <!-- History Log -->
+            <section class="panel">
+              <div class="panel-head" style="border-bottom:1px solid var(--hairline);">
+                <div>
+                  <h2 class="panel-title">Riwayat Pemeriksaan Kesehatan</h2>
+                  <div class="panel-sub">Linimasa perkembangan BB/TB dan kondisi kesehatan dari waktu ke waktu</div>
+                </div>
+              </div>
+              <div id="historyList"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/kesehatan-warga.js"></script>
+</body>
+</html>
