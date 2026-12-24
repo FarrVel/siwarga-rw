@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiWarga RW — Ringkasan Kependudukan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color var(--t-fast) var(--ease);
+    }
+    .stat-card:hover { border-color: var(--hairline-strong); }
+    .stat-card.active-filter { border-color: var(--accent); }
+    .stat-label { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .stat-figure { font-family: var(--font-mono); font-size: 28px; line-height: 1; font-weight: 500; margin-bottom: 8px; }
+    .stat-sub { font-size: 12px; line-height: 16px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+    .chart-legend { display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--text-secondary); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .chart-body { padding: 8px 24px 20px; }
+    .chart-svg { width: 100%; height: 236px; display: block; }
+    .chart-bar-group { cursor: pointer; }
+    .chart-bar-group rect { transition: opacity var(--t-fast) var(--ease); }
+    .chart-bar-group:hover rect { opacity: 0.85; }
+
+    .feed-list { padding: 0 24px 16px; }
+    .feed-row { display: block; padding: 12px 0; border-top: 1px solid var(--hairline); transition: opacity var(--t-fast) var(--ease); }
+    .feed-row:first-child { border-top: none; padding-top: 4px; }
+    .feed-row:hover { opacity: 0.78; }
+    .feed-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .feed-name { font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+    .feed-date { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+    .feed-meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+    .table-controls { padding: 16px 24px; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); background: var(--bg); display: flex; flex-direction: column; gap: 12px; }
+    .control-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .rt-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rt-label { font-size: 12px; color: var(--text-muted); margin-right: 4px; }
+    .kk-head { font-weight: 500; }
+    .kk-addr { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .status-list { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="shell-sidebar"></div>
+
+    <div class="main">
+      <div id="shell-topbar"></div>
+
+      <main class="container">
+        <div class="page-header">
+          <h1 class="page-title">Ringkasan Kependudukan</h1>
+          <div class="page-meta">
+            <span id="metaWilayah">4 RW · 16 RT</span>
+            <span>24 Des 2026</span>
+          </div>
+        </div>
+
+        <!-- 4 Compact Stat Cards -->
+        <section class="grid-4" style="margin-bottom: 24px;">
+          <button class="stat-card" id="cardAll" data-status="all">
+            <div class="stat-label">Penduduk aktif</div>
+            <div class="stat-figure" id="statAktif">0</div>
+            <div class="stat-sub" id="statAktifSub">-</div>
+          </button>
+          <button class="stat-card" id="cardLansia" data-status="lansia">
+            <div class="stat-label"><span class="dot dot-lansia"></span>Lansia aktif</div>
+            <div class="stat-figure" id="statLansia">0</div>
+            <div class="stat-sub" id="statLansiaSub">-</div>
+          </button>
+          <button class="stat-card" id="cardBalita" data-status="balita">
+            <div class="stat-label"><span class="dot dot-balita"></span>Balita aktif</div>
+            <div class="stat-figure" id="statBalita">0</div>
+            <div class="stat-sub" id="statBalitaSub">-</div>
+          </button>
+          <button class="stat-card" id="cardMeninggal" data-status="meninggal">
+            <div class="stat-label"><span class="dot dot-meninggal"></span>Arsip meninggal</div>
+            <div class="stat-figure" id="statMeninggal">0</div>
+            <div class="stat-sub">Di luar hitung aktif • riwayat tersimpan</div>
+          </button>
+        </section>
+
+        <!-- Analytics 2:1 -->
+        <section class="grid-2-1" style="margin-bottom: 24px;">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Sebaran warga aktif &amp; kelompok rentan per RW</h2>
+                <div class="panel-sub">Klik wilayah pada grafik untuk menyaring daftar Kartu Keluarga di bawah</div>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="dot" style="background:#d4d4d8;"></span>Warga aktif</span>
+                <span class="legend-item"><span class="dot dot-lansia"></span>Lansia</span>
+                <span class="legend-item"><span class="dot dot-balita"></span>Balita</span>
+              </div>
+            </div>
+            <div class="chart-body">
+              <svg class="chart-svg" id="demographyChart" viewBox="0 0 640 236" role="img" aria-label="Grafik sebaran warga aktif per RW"></svg>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Pemeriksaan kesehatan terbaru</h2>
+                <div class="panel-sub">Input Posyandu &amp; Posbindu terakhir</div>
+              </div>
+              <a href="kesehatan.html" style="font-size:12px; font-weight:500; color:var(--accent); padding-top:2px;">Semua</a>
+            </div>
+            <div class="feed-list" id="recentHealthList"></div>
+          </div>
+        </section>
+
+        <!-- Territory Filter & KK Table -->
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title" id="tableTitle">Daftar Kartu Keluarga — Semua wilayah</h2>
+              <div class="panel-sub" id="tableSub">Memuat data...</div>
+            </div>
+          </div>
+
+          <div class="table-controls">
+            <div class="control-row">
+              <div class="segmented" id="rwTabs" role="tablist"></div>
+              <div class="segmented" id="statusTabs" role="tablist">
+                <button class="seg-btn active" data-filter="all">Semua</button>
+                <button class="seg-btn" data-filter="lansia">Ada Lansia</button>
+                <button class="seg-btn" data-filter="balita">Ada Balita</button>
+                <button class="seg-btn" data-filter="meninggal">Ada Meninggal</button>
+              </div>
+            </div>
+            <div class="rt-row" id="rtStrip"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nomor KK</th>
+                  <th>Kepala Keluarga</th>
+                  <th>Wilayah</th>
+                  <th style="text-align:right;">Aktif</th>
+                  <th>Penanda</th>
+                  <th style="text-align:right;">Detail</th>
+                </tr>
+              </thead>
+              <tbody id="kkTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
