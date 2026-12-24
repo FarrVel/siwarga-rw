@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backup &amp; Ekspor Data — SiWarga RW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .export-card { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="shell-sidebar"></div>
+
+    <div class="main">
+      <div id="shell-topbar"></div>
+
+      <main class="container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Backup &amp; Ekspor Data</h1>
+            <p class="page-sub">Unduh salinan arsip kependudukan dan kesehatan dalam format CSV (Excel) atau cetak laporan</p>
+          </div>
+          <button class="btn btn-secondary no-print" onclick="window.print()">Cetak Ringkasan (PDF)</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel panel-pad export-card">
+            <div>
+              <h2 class="panel-title">Rekap Kartu Keluarga (KK)</h2>
+              <p class="panel-sub" id="subKk">Memuat jumlah KK...</p>
+            </div>
+            <div>
+              <button class="btn btn-primary" id="btnExportKk">Unduh CSV Kartu Keluarga</button>
+            </div>
+          </div>
+
+          <div class="panel panel-pad export-card">
+            <div>
+              <h2 class="panel-title">Data Penduduk &amp; Kelompok Rentan</h2>
+              <p class="panel-sub">Ekspor seluruh penduduk atau pisahkan khusus Lansia, Balita, dan Arsip Meninggal</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btnExportAll">Semua</button>
+              <button class="btn btn-secondary" id="btnExportLansia">Lansia</button>
+              <button class="btn btn-secondary" id="btnExportBalita">Balita</button>
+              <button class="btn btn-secondary" id="btnExportMeninggal">Meninggal</button>
+            </div>
+          </div>
+
+          <div class="panel panel-pad export-card">
+            <div>
+              <h2 class="panel-title">Riwayat Kesehatan Warga</h2>
+              <p class="panel-sub" id="subKesehatan">Memuat jumlah catatan...</p>
+            </div>
+            <div>
+              <button class="btn btn-secondary" id="btnExportKesehatan">Unduh CSV Kesehatan</button>
+            </div>
+          </div>
+
+          <div class="panel panel-pad export-card no-print">
+            <div>
+              <h2 class="panel-title">Reset Data Pratinjau Lokal</h2>
+              <p class="panel-sub">Kembalikan seluruh data contoh ke kondisi awal jika ingin menguji ulang alur input dan OCR</p>
+            </div>
+            <div>
+              <button class="btn btn-secondary" id="btnResetDemo">Reset Data Demo</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/ekspor.js"></script>
+</body>
+</html>
