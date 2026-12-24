@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk — SiWarga RW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 32px 16px;
+    }
+    .login-box {
+      max-width: 400px;
+      width: 100%;
+      margin: auto;
+      animation: pageEnter 320ms var(--ease) both;
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .login-card h1 {
+      font-size: 20px;
+      line-height: 28px;
+      font-weight: 500;
+    }
+    .login-card .sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      margin-bottom: 24px;
+    }
+    .login-note {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--text-muted);
+    }
+    .login-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        </span>
+        <span class="brand-name" style="font-size: 18px;">SiWarga RW</span>
+      </div>
+
+      <div class="login-card">
+        <h1>Masuk ke Dashboard Pengurus</h1>
+        <p class="sub">Akses khusus Kepala RW untuk pengelolaan data KK dan kesehatan warga</p>
+
+        <div id="loginError" class="alert-error" style="display:none;"></div>
+
+        <form id="loginForm">
+          <div class="field">
+            <label for="emailInput">Email atau username</label>
+            <input id="emailInput" class="input" type="email" value="kepalarw@siwarga.id" required />
+          </div>
+
+          <div class="field" style="margin-bottom: 20px;">
+            <label for="passwordInput">Kata sandi</label>
+            <input id="passwordInput" class="input" type="password" value="siwarga2026" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; height: 40px;">
+            Masuk Dashboard
+          </button>
+        </form>
+
+        <div class="login-note">
+          Mode pratinjau lokal — gunakan akun bawaan di atas untuk langsung masuk ke dashboard
+        </div>
+      </div>
+    </div>
+
+    <footer class="login-footer">SiWarga RW • Sistem Informasi Data Penduduk RT/RW</footer>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
