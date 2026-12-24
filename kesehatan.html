@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catatan Kesehatan — SiWarga RW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <div id="shell-sidebar"></div>
+
+    <div class="main">
+      <div id="shell-topbar"></div>
+
+      <main class="container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Catatan Kesehatan Warga</h1>
+            <p class="page-sub">Rekap pemeriksaan Posyandu Balita &amp; Posbindu Lansia di seluruh wilayah RW</p>
+          </div>
+          <a href="warga.html" class="btn btn-secondary">Pilih Warga untuk Input Cek</a>
+        </div>
+
+        <section class="panel">
+          <div style="padding:16px 24px; background:var(--bg); border-bottom:1px solid var(--hairline); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div class="segmented" id="healthTabs">
+              <button class="seg-btn active" data-cat="all">Semua Pemeriksaan</button>
+              <button class="seg-btn" data-cat="Lansia">Posbindu Lansia</button>
+              <button class="seg-btn" data-cat="Balita">Posyandu Balita</button>
+            </div>
+            <span class="mono" id="healthCount" style="font-size:12px; color:var(--text-muted);">0 catatan</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Nama Warga</th>
+                  <th>BB / TB / IMT</th>
+                  <th>Indikator Utama</th>
+                  <th>Catatan</th>
+                </tr>
+              </thead>
+              <tbody id="healthTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/kesehatan.js"></script>
+</body>
+</html>
